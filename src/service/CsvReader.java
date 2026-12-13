@@ -1,3 +1,4 @@
+
 package service;
 
 import model.Job;
@@ -10,75 +11,98 @@ public class CsvReader {
 
         ArrayList<Job> jobs = new ArrayList<>();
 
-        try (BufferedReader reader = new BufferedReader(
-                new FileReader(filePath))) {
+        try (PushbackReader reader = new PushbackReader(
+                new BufferedReader(new FileReader(filePath)), 1)) {
 
-            String header = reader.readLine();
+            // Membaca header CSV
+            ArrayList<String> header = readRecord(reader);
 
             if (header == null) {
                 System.out.println("File CSV kosong!");
                 return jobs;
             }
 
-            String[] columns = parseCSVLine(header);
-
             int titleIndex = -1;
             int companyIndex = -1;
+            int locationIndex = -1;
             int viewsIndex = -1;
 
-            for (int i = 0; i < columns.length; i++) {
+            // Mencari posisi kolom berdasarkan nama header
+            for (int i = 0; i < header.size(); i++) {
 
-                String column = columns[i].trim()
+                String column = header.get(i)
                         .replace("\uFEFF", "")
+                        .trim()
                         .toLowerCase();
 
                 if (column.equals("title")) {
                     titleIndex = i;
                 } else if (column.equals("company_name")) {
                     companyIndex = i;
+                } else if (column.equals("location")) {
+                    locationIndex = i;
                 } else if (column.equals("views")) {
                     viewsIndex = i;
                 }
             }
 
-            if (titleIndex == -1 || companyIndex == -1 || viewsIndex == -1) {
-                System.out.println("Kolom dataset tidak ditemukan!");
+            // Memastikan kolom ditemukan
+            if (titleIndex == -1 || companyIndex == -1
+                    || locationIndex == -1 || viewsIndex == -1) {
+
+                System.out.println("Kolom CSV tidak lengkap!");
                 return jobs;
             }
 
-            String line;
+            // Membaca seluruh data CSV
+            ArrayList<String> data;
 
-            while ((line = reader.readLine()) != null) {
+            while ((data = readRecord(reader)) != null) {
 
-                String[] data = parseCSVLine(line);
-
-                int requiredIndex = Math.max(
-                        titleIndex,
-                        Math.max(companyIndex, viewsIndex)
+                int maxIndex = Math.max(
+                        Math.max(titleIndex, companyIndex),
+                        Math.max(locationIndex, viewsIndex)
                 );
 
-                if (data.length <= requiredIndex) {
+                if (data.size() <= maxIndex) {
                     continue;
                 }
 
-                String title = data[titleIndex].trim();
-                String company = data[companyIndex].trim();
-                String viewsText = data[viewsIndex].trim();
+                String title = data.get(titleIndex).trim();
+                String company = data.get(companyIndex).trim();
+                String location = data.get(locationIndex).trim();
+                String viewsText = data.get(viewsIndex).trim();
 
-                try {
-                    int views = 0;
-
-                    if (!viewsText.isEmpty()) {
-                        views = Integer.parseInt(
-                                viewsText.replace(",", "")
-                        );
-                    }
-
-                    jobs.add(new Job(title, company, views));
-
-                } catch (NumberFormatException e) {
-                    // Lewati baris dengan nilai views yang tidak valid.
+                // Lewati data jika judul kosong
+                if (title.isEmpty()) {
+                    continue;
                 }
+
+                // Jika perusahaan kosong
+                if (company.isEmpty()) {
+                    company = "Unknown";
+                }
+
+                // Mengubah views menjadi integer
+                int views = 0;
+
+                if (!viewsText.isEmpty()) {
+                    try {
+                        views = (int) Double.parseDouble(
+                                viewsText.replace(",", "").trim()
+                        );
+                    } catch (NumberFormatException e) {
+                        views = 0;
+                    }
+                }
+
+                // Menambahkan data ke ArrayList
+                jobs.add(new Job(
+                        title,
+                        company,
+                        location,
+                        views
+                ));
             }
 
         } catch (IOException e) {
@@ -88,41 +112,71 @@ public class CsvReader {
         return jobs;
     }
 
-    private static String[] parseCSVLine(String line) {
+    // Membaca satu record CSV, termasuk teks multiline
+    private static ArrayList<String> readRecord(PushbackReader reader)
+            throws IOException {
 
-        ArrayList<String> result = new ArrayList<>();
+        ArrayList<String> record = new ArrayList<>();
         StringBuilder value = new StringBuilder();
 
         boolean insideQuotes = false;
+        boolean hasData = false;
 
-        for (int i = 0; i < line.length(); i++) {
+        int current;
 
-            char c = line.charAt(i);
+        while ((current = reader.read()) != -1) {
+
+            char c = (char) current;
+            hasData = true;
 
             if (c == '"') {
 
-                if (insideQuotes && i + 1 < line.length()
-                        && line.charAt(i + 1) == '"') {
+                if (insideQuotes) {
+                    int next = reader.read();
 
-                    value.append('"');
-                    i++;
+                    if (next == '"') {
+                        value.append('"');
+                    } else {
+                        insideQuotes = false;
+
+                        if (next != -1) {
+                            reader.unread(next);
+                        }
+                    }
 
                 } else {
-                    insideQuotes = !insideQuotes;
+                    insideQuotes = true;
                 }
 
             } else if (c == ',' && !insideQuotes) {
 
-                result.add(value.toString());
+                record.add(value.toString());
                 value.setLength(0);
+
+            } else if ((c == '\n' || c == '\r') && !insideQuotes) {
+
+                if (c == '\r') {
+                    int next = reader.read();
+
+                    if (next != '\n' && next != -1) {
+                        reader.unread(next);
+                    }
+                }
+
+                record.add(value.toString());
+                return record;
 
             } else {
                 value.append(c);
             }
         }
 
-        result.add(value.toString());
+        if (!hasData && record.isEmpty() && value.length() == 0) {
+            return null;
+        }
 
-        return result.toArray(new String[0]);
+        record.add(value.toString());
+
+        return record;
     }
 }

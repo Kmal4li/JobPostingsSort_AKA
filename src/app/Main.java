@@ -7,20 +7,29 @@ import strategy.*;
 import java.util.ArrayList;
 import java.util.Scanner;
 
+import benchmark.RunBenchmark;
+
 public class Main {
 
     public static void main(String[] args) {
 
         Scanner input = new Scanner(System.in);
 
-        String filePath = "data/linkedin_job_postings.csv";
+        String filePath = "dataset/postings.csv";
 
+        // Membaca seluruh dataset
         ArrayList<Job> jobList = CsvReader.readCSV(filePath);
 
         if (jobList.isEmpty()) {
             System.out.println("Data lowongan kerja tidak tersedia.");
+            input.close();
             return;
         }
+
+        // Mengambil 10 data pertama untuk ditampilkan dan diurutkan
+        ArrayList<Job> displayedJobs = new ArrayList<>(
+            jobList.subList(0, Math.min(15, jobList.size()))
+        );
 
         System.out.println("==================================");
         System.out.println("       LINKEDIN JOB SORTER");
@@ -43,19 +52,19 @@ public class Main {
 
             if (choice.equals("1")) {
 
-                displayJobs(jobList);
+                displayJobs(displayedJobs);
 
             } else if (choice.equals("2")) {
 
-                runSorting(jobList, new ShellSort());
+                runSorting(displayedJobs, new ShellSort());
 
             } else if (choice.equals("3")) {
 
-                runSorting(jobList, new MergeSort());
+                runSorting(displayedJobs, new MergeSort());
 
             } else if (choice.equals("4")) {
 
-                BenchmarkRunner.runBenchmark(jobList);
+                RunBenchmark.runBenchmark(jobList);
 
             } else if (choice.equals("5")) {
 
@@ -75,25 +84,25 @@ public class Main {
 
         System.out.println("\n===== DAFTAR LOWONGAN =====");
 
-        int limit = Math.min(jobs.size(), 20);
-
-        for (int i = 0; i < limit; i++) {
+        for (int i = 0; i < jobs.size(); i++) {
 
             Job job = jobs.get(i);
 
-            System.out.println((i + 1) + ". " + job.getTitle());
+            System.out.println("\n" + (i + 1) + ". " + job.getTitle());
             System.out.println("   Company : " + job.getCompanyName());
+            System.out.println("   Location: " + job.getLocation());
             System.out.println("   Views   : " + job.getViews());
         }
 
-        System.out.println("\nMenampilkan " + limit + " dari "
-                + jobs.size() + " lowongan.");
+        System.out.println("\nMenampilkan " + jobs.size()
+                + " dari 10 data pilihan.");
     }
 
     private static void runSorting(
             ArrayList<Job> jobList,
             SortingStrategy strategy) {
 
+        // Membuat salinan agar data asli tidak berubah
         Job[] jobs = jobList.toArray(new Job[0]);
 
         long startTime = System.nanoTime();
@@ -106,11 +115,12 @@ public class Main {
 
         System.out.println("\n===== HASIL SORTING =====");
 
-        for (int i = 0; i < Math.min(jobs.length, 20); i++) {
+        for (int i = 0; i < jobs.length; i++) {
 
             System.out.println((i + 1) + ". "
                     + jobs[i].getTitle()
                     + " | " + jobs[i].getCompanyName()
+                    + " | " + jobs[i].getLocation()
                     + " | Views: " + jobs[i].getViews());
         }
 

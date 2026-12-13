@@ -1,8 +1,14 @@
-dataset/
-*.class
-target/
+# Java compiled files
 out/
+*.class
+# Benchmark dan ADR
+results/
+result/
+mini-adr.txt
+**/mini-adr.txt
+# IDE
 .vscode/
 .idea/
+# OS
 .DS_Store
 Thumbs.db

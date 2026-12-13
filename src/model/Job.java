@@ -1,13 +1,16 @@
 package model;
 
 public class Job {
+
     private String title;
     private String companyName;
+    private String location;
     private int views;
 
-    public Job(String title, String companyName, int views) {
+    public Job(String title, String companyName, String location, int views) {
         this.title = title;
         this.companyName = companyName;
+        this.location = location;
         this.views = views;
     }
 
@@ -17,6 +20,10 @@ public class Job {
 
     public String getCompanyName() {
         return companyName;
+    }
+
+    public String getLocation() {
+        return location;
     }
 
     public int getViews() {
