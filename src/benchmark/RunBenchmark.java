@@ -69,7 +69,9 @@ public class RunBenchmark {
                 new FileWriter(filePath))) {
 
             writer.println(
-                "Algorithm,Scenario,Data Size,Time (ms),Comparisons,Theoretical n log n"
+                "Algorithm,Scenario,Data Size,Time (ms),Comparisons,"
+                    + "Theoretical Best,Theoretical Average,"
+                    + "Theoretical Worst,Auxiliary Space"
             );
 
             for (int size : DATA_SIZES) {
@@ -81,6 +83,10 @@ public class RunBenchmark {
                 Job[] worstCase = createWorstCase(baseData);
 
                 System.out.println("\nUkuran Data: " + size);
+
+                if (size == 1000) {
+                    printTheoreticalComplexities();
+                }
 
                 runTest(
                     "Shell Sort", "Best Case",
@@ -200,6 +206,12 @@ public class RunBenchmark {
         double executionTime =
                 (endTime - startTime) / 1_000_000.0;
 
+        if (!isSortedDescending(data)) {
+            throw new IllegalStateException(
+                algorithm + " gagal mengurutkan data secara menurun."
+            );
+        }
+
         long comparisons = strategy.getComparisons();
 
         Result result = new Result(
@@ -214,42 +226,92 @@ public class RunBenchmark {
 
         System.out.printf(
             Locale.US,
-            "%-12s | %-12s | Time: %9.4f ms | Comparisons: %d%n",
+            "%-12s | %-12s | Waktu: %9.4f ms | Perbandingan: %d%n",
             algorithm,
             scenario,
             executionTime,
             comparisons
         );
 
-        double theoretical = data.length
-                * (Math.log(data.length) / Math.log(2));
+        String[] theoreticalComplexities =
+                getTheoreticalComplexities(algorithm);
 
         writer.printf(
             Locale.US,
-            "%s,%s,%d,%.6f,%d,%.4f%n",
+            "%s,%s,%d,%.6f,%d,%s,%s,%s,%s%n",
             algorithm,
             scenario,
             data.length,
             executionTime,
             comparisons,
-            theoretical
+            theoreticalComplexities[0],
+            theoreticalComplexities[1],
+            theoreticalComplexities[2],
+            getAuxiliarySpace(algorithm)
         );
     }
 
-    // Membandingkan pertumbuhan Average Case dengan n log n
+    private static boolean isSortedDescending(Job[] jobs) {
+
+        for (int i = 1; i < jobs.length; i++) {
+            if (jobs[i - 1].getViews() < jobs[i].getViews()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static void printTheoreticalComplexities() {
+
+        System.out.println("Kompleksitas teori (best / average / worst):");
+        System.out.println(
+            "Shell Sort (gap dibagi 2): O(n log n) / "
+                + "bergantung gap (umumnya O(n^1.5)) / O(n^2); "
+                + "ruang tambahan O(1)"
+        );
+        System.out.println(
+            "Merge Sort: O(n log n) / O(n log n) / O(n log n); "
+                + "ruang tambahan O(n)"
+        );
+        System.out.println(
+            "Skenario worst case diuji dengan data berurutan terbalik."
+        );
+    }
+
+    private static String[] getTheoreticalComplexities(
+            String algorithm) {
+
+        if (algorithm.equals("Shell Sort")) {
+            return new String[] {
+                "O(n log n)",
+                "gap-dependent (commonly O(n^1.5))",
+                "O(n^2)"
+            };
+        }
+
+        return new String[] {
+            "O(n log n)",
+            "O(n log n)",
+            "O(n log n)"
+        };
+    }
+
+    private static String getAuxiliarySpace(String algorithm) {
+        return algorithm.equals("Shell Sort") ? "O(1)" : "O(n)";
+    }
+
+    // Membandingkan acuan pertumbuhan teori dengan perbandingan aktual
     private static void printGrowthComparison() {
 
         System.out.println("\n==============================================");
-        System.out.println(" PERBANDINGAN PERTUMBUHAN ALGORITMA");
+        System.out.println(" ANALISIS TEORI VS HASIL AKTUAL");
         System.out.println("==============================================");
 
-        System.out.println(
-            "Average Case dibandingkan dengan acuan n log2 n"
-        );
-
         System.out.printf(
-            "%-8s %-12s %-12s %-12s%n",
-            "Data", "n log2 n", "Shell Sort", "Merge Sort"
+            "%-6s %-16s %-14s %-16s %-14s%n",
+            "Data", "Shell n^1.5*", "Shell aktual",
+            "Merge n log2 n", "Merge aktual"
         );
 
         for (int size : DATA_SIZES) {
@@ -262,22 +324,30 @@ public class RunBenchmark {
                 "Merge Sort", "Average Case", size
             );
 
-            double theoretical = size
+            double shellReference = Math.pow(size, 1.5);
+            double mergeReference = size
                     * (Math.log(size) / Math.log(2));
 
             System.out.printf(
                 Locale.US,
-                "%-8d %-12.2f %-12d %-12d%n",
-                size, theoretical, shell, merge
+                "%-6d %-16.2f %-14d %-16.2f %-14d%n",
+                size, shellReference, shell,
+                mergeReference, merge
             );
         }
 
         System.out.println("\nKeterangan:");
-        System.out.println("- n log2 n adalah acuan pertumbuhan Merge Sort.");
-        System.out.println("- Shell Sort bergantung pada gap sequence.");
-        System.out.println("- Angka comparisons merupakan hasil pengujian aktual.");
         System.out.println(
-            "- n log2 n bukan jumlah perbandingan aktual Merge Sort."
+            "- n^1.5 adalah acuan rata-rata umum Shell Sort; "
+                + "kompleksitasnya bergantung pada urutan gap."
+        );
+        System.out.println(
+            "- n log2 n adalah acuan pertumbuhan Merge Sort, "
+                + "bukan jumlah perbandingan yang harus sama persis."
+        );
+        System.out.println(
+            "- Kolom aktual berisi perbandingan elemen yang dihitung "
+                + "saat benchmark."
         );
     }
 
@@ -367,9 +437,9 @@ public class RunBenchmark {
         int barLength = 0;
 
         if (maxTime > 0) {
-            barLength = (int) Math.round(
+            barLength = Math.max(1, (int) Math.round(
                 (time / maxTime) * 30
-            );
+            ));
         }
 
         System.out.printf(

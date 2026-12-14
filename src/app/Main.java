@@ -11,6 +11,8 @@ import benchmark.RunBenchmark;
 
 public class Main {
 
+    private static final int DISPLAY_LIMIT = 10;
+
     public static void main(String[] args) {
 
         Scanner input = new Scanner(System.in);
@@ -26,9 +28,9 @@ public class Main {
             return;
         }
 
-        // Mengambil 10 data pertama untuk ditampilkan dan diurutkan
+        // Mengambil maksimal 10 data pertama untuk ditampilkan dan diurutkan
         ArrayList<Job> displayedJobs = new ArrayList<>(
-            jobList.subList(0, Math.min(15, jobList.size()))
+            jobList.subList(0, Math.min(DISPLAY_LIMIT, jobList.size()))
         );
 
         System.out.println("==================================");
@@ -94,8 +96,7 @@ public class Main {
             System.out.println("   Views   : " + job.getViews());
         }
 
-        System.out.println("\nMenampilkan " + jobs.size()
-                + " dari 10 data pilihan.");
+        System.out.println("\nJumlah data yang ditampilkan: " + jobs.size());
     }
 
     private static void runSorting(

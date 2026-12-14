@@ -11,68 +11,43 @@ public class MergeSort implements SortingStrategy {
         comparisons = 0;
 
         if (jobs.length > 1) {
-            mergeSort(jobs, 0, jobs.length - 1);
+            mergeSort(jobs, new Job[jobs.length], 0, jobs.length - 1);
         }
     }
 
-    private void mergeSort(Job[] jobs, int left, int right) {
-
-        if (left < right) {
-
-            int mid = (left + right) / 2;
-
-            mergeSort(jobs, left, mid);
-            mergeSort(jobs, mid + 1, right);
-
-            merge(jobs, left, mid, right);
-        }
-    }
-
-    private void merge(Job[] jobs, int left, int mid, int right) {
-
-        int n1 = mid - left + 1;
-        int n2 = right - mid;
-
-        Job[] leftArray = new Job[n1];
-        Job[] rightArray = new Job[n2];
-
-        for (int i = 0; i < n1; i++) {
-            leftArray[i] = jobs[left + i];
+    private void mergeSort(Job[] jobs, Job[] temp, int left, int right) {
+        if (left >= right) {
+            return;
         }
 
-        for (int j = 0; j < n2; j++) {
-            rightArray[j] = jobs[mid + 1 + j];
+        int mid = left + (right - left) / 2;
+
+        mergeSort(jobs, temp, left, mid);
+        mergeSort(jobs, temp, mid + 1, right);
+
+        comparisons++;
+        if (jobs[mid].getViews() >= jobs[mid + 1].getViews()) {
+            return;
         }
 
-        int i = 0;
-        int j = 0;
+        System.arraycopy(jobs, left, temp, left, right - left + 1);
+
+        int i = left;
+        int j = mid + 1;
         int k = left;
 
-        while (i < n1 && j < n2) {
-
+        while (i <= mid && j <= right) {
             comparisons++;
 
-            if (leftArray[i].getViews() >= rightArray[j].getViews()) {
-                jobs[k] = leftArray[i];
-                i++;
+            if (temp[i].getViews() >= temp[j].getViews()) {
+                jobs[k++] = temp[i++];
             } else {
-                jobs[k] = rightArray[j];
-                j++;
+                jobs[k++] = temp[j++];
             }
-
-            k++;
         }
 
-        while (i < n1) {
-            jobs[k] = leftArray[i];
-            i++;
-            k++;
-        }
-
-        while (j < n2) {
-            jobs[k] = rightArray[j];
-            j++;
-            k++;
+        while (i <= mid) {
+            jobs[k++] = temp[i++];
         }
     }
 
