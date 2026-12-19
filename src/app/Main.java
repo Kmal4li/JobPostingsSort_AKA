@@ -14,12 +14,11 @@ public class Main {
     private static final int DISPLAY_LIMIT = 10;
 
     public static void main(String[] args) {
-
         Scanner input = new Scanner(System.in);
 
         String filePath = "dataset/postings.csv";
 
-        // Membaca seluruh dataset
+        // baca datasetnya
         ArrayList<Job> jobList = CsvReader.readCSV(filePath);
 
         if (jobList.isEmpty()) {
@@ -78,32 +77,66 @@ public class Main {
                 System.out.println("Pilihan tidak valid!");
             }
         }
-
-        input.close();
     }
 
     private static void displayJobs(ArrayList<Job> jobs) {
 
         System.out.println("\n===== DAFTAR LOWONGAN =====");
+        printJobsTable(jobs.toArray(new Job[0]));
+        System.out.println("\nJumlah data yang ditampilkan: " + jobs.size());
+    }
 
-        for (int i = 0; i < jobs.size(); i++) {
+    private static void printJobsTable(Job[] jobs) {
 
-            Job job = jobs.get(i);
+        int viewsWidth = "Views".length();
+        int titleWidth = "Judul".length();
+        int companyWidth = "Perusahaan".length();
+        int locationWidth = "Lokasi".length();
 
-            System.out.println("\n" + (i + 1) + ". " + job.getTitle());
-            System.out.println("   Company : " + job.getCompanyName());
-            System.out.println("   Location: " + job.getLocation());
-            System.out.println("   Views   : " + job.getViews());
+        for (Job job : jobs) {
+            viewsWidth = Math.max(viewsWidth, String.valueOf(job.getViews()).length());
+            titleWidth = Math.max(titleWidth, job.getTitle().length());
+            companyWidth = Math.max(companyWidth, job.getCompanyName().length());
+            locationWidth = Math.max(locationWidth, job.getLocation().length());
         }
 
-        System.out.println("\nJumlah data yang ditampilkan: " + jobs.size());
+        String border = "+"
+                + "-".repeat(viewsWidth + 2) + "+"
+                + "-".repeat(titleWidth + 2) + "+"
+                + "-".repeat(companyWidth + 2) + "+"
+                + "-".repeat(locationWidth + 2) + "+";
+        String headerFormat = "| %-"
+                + viewsWidth + "s | %-"
+                + titleWidth + "s | %-"
+                + companyWidth + "s | %-"
+                + locationWidth + "s |%n";
+        String rowFormat = "| %"
+                + viewsWidth + "d | %-"
+                + titleWidth + "s | %-"
+                + companyWidth + "s | %-"
+                + locationWidth + "s |%n";
+
+        System.out.println(border);
+        System.out.printf(headerFormat, "Views", "Judul", "Perusahaan", "Lokasi");
+        System.out.println(border);
+
+        for (Job job : jobs) {
+            System.out.printf(
+                    rowFormat,
+                    job.getViews(),
+                    job.getTitle(),
+                    job.getCompanyName(),
+                    job.getLocation()
+            );
+        }
+
+        System.out.println(border);
     }
 
     private static void runSorting(
             ArrayList<Job> jobList,
             SortingStrategy strategy) {
 
-        // Membuat salinan agar data asli tidak berubah
         Job[] jobs = jobList.toArray(new Job[0]);
 
         long startTime = System.nanoTime();
@@ -114,25 +147,17 @@ public class Main {
 
         double executionTime = (endTime - startTime) / 1_000_000.0;
 
-        System.out.println("\n===== HASIL SORTING =====");
+        System.out.println("\n===== HASIL SORTING: "
+                + strategy.getClass().getSimpleName()
+                + " (views menurun) =====");
+        printJobsTable(jobs);
 
-        for (int i = 0; i < jobs.length; i++) {
-
-            System.out.println((i + 1) + ". "
-                    + jobs[i].getTitle()
-                    + " | " + jobs[i].getCompanyName()
-                    + " | " + jobs[i].getLocation()
-                    + " | Views: " + jobs[i].getViews());
-        }
-
-        System.out.println("\nAlgoritma: "
-                + strategy.getClass().getSimpleName());
-
-        System.out.println("Jumlah data: " + jobs.length);
-
-        System.out.println("Jumlah perbandingan: "
-                + strategy.getComparisons());
-
-        System.out.printf("Waktu eksekusi: %.4f ms%n", executionTime);
+        System.out.println("\nRingkasan:");
+        System.out.printf("  Algoritma           : %s%n",
+                strategy.getClass().getSimpleName());
+        System.out.printf("  Jumlah data          : %d%n", jobs.length);
+        System.out.printf("  Jumlah perbandingan  : %,d%n",
+                strategy.getComparisons());
+        System.out.printf("  Waktu eksekusi       : %.4f ms%n", executionTime);
     }
 }
