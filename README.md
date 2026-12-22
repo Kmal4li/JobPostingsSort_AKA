@@ -39,7 +39,7 @@ digunakan.
 
 | Algoritma | Best case | Average case | Worst case | Ruang tambahan |
 |---|---|---|---|---|
-| Shell Sort (gap dibagi dua) | O(n log n) | O(n) | O(n^2) | O(1) |
+| Shell Sort (gap dibagi dua) | O(n log n) | O(n^1.5) | O(n^2) | O(1) |
 | Merge Sort | O(n log n) | O(n log n) | O(n log n) | O(n) |
 
 Benchmark menampilkan kompleksitas teori setelah bagian **Ukuran Data: 1000**,
