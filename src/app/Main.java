@@ -5,6 +5,7 @@ import service.CsvReader;
 import strategy.*;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Scanner;
 
 import benchmark.RunBenchmark;
@@ -27,10 +28,14 @@ public class Main {
             return;
         }
 
-        // Mengambil maksimal 10 data pertama untuk ditampilkan dan diurutkan
-        ArrayList<Job> displayedJobs = new ArrayList<>(
-            jobList.subList(0, Math.min(DISPLAY_LIMIT, jobList.size()))
-        );
+        // Urutkan seluruh dataset dari views terbanyak, lalu tampilkan 10 teratas.
+        Job[] sortedJobs = jobList.toArray(new Job[0]);
+        new MergeSort().sort(sortedJobs);
+
+        ArrayList<Job> displayedJobs = new ArrayList<>();
+        for (int i = 0; i < Math.min(DISPLAY_LIMIT, sortedJobs.length); i++) {
+            displayedJobs.add(sortedJobs[i]);
+        }
 
         System.out.println("==================================");
         System.out.println("       LINKEDIN JOB SORTER");
@@ -57,11 +62,11 @@ public class Main {
 
             } else if (choice.equals("2")) {
 
-                runSorting(displayedJobs, new ShellSort());
+                runSorting(jobList, new ShellSort());
 
             } else if (choice.equals("3")) {
 
-                runSorting(displayedJobs, new MergeSort());
+                runSorting(jobList, new MergeSort());
 
             } else if (choice.equals("4")) {
 
@@ -137,6 +142,7 @@ public class Main {
             ArrayList<Job> jobList,
             SortingStrategy strategy) {
 
+        // Urutkan seluruh data agar hasil tidak dibatasi sebelum proses sorting.
         Job[] jobs = jobList.toArray(new Job[0]);
 
         long startTime = System.nanoTime();
@@ -150,7 +156,8 @@ public class Main {
         System.out.println("\n===== HASIL SORTING: "
                 + strategy.getClass().getSimpleName()
                 + " (views menurun) =====");
-        printJobsTable(jobs);
+        int displayCount = Math.min(DISPLAY_LIMIT, jobs.length);
+        printJobsTable(Arrays.copyOf(jobs, displayCount));
 
         System.out.println("\nRingkasan:");
         System.out.printf("  Algoritma           : %s%n",

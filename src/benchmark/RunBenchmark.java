@@ -138,8 +138,6 @@ public class RunBenchmark {
         printGrowthComparison();
         printExecutionGraphs();
         printTheoreticalComplexities();
-        //printADR();
-        //saveADR();
     }
 
     // Mengambil data pertama sesuai ukuran pengujian.
@@ -513,96 +511,4 @@ public class RunBenchmark {
             "O(n log n)"
         };
     }
-    /*
-    private static String getADRText() {
-
-        return """
-        ==============================================================
-                   MINI ARCHITECTURE DECISION RECORD
-        ==============================================================
-
-        Judul:
-        Pemilihan Algoritma Sorting LinkedIn Job Sorter
-
-        1. CONTEXT
-
-        Aplikasi LinkedIn Job Sorter membutuhkan algoritma untuk
-        mengurutkan lowongan pekerjaan berdasarkan jumlah views.
-
-        Algoritma yang dibandingkan adalah Shell Sort dan Merge Sort.
-        Pengujian menggunakan enam ukuran data, yaitu 100, 200, 400,
-        600, 800, dan 1000, dengan tiga skenario pengujian.
-
-        Waktu eksekusi diukur melalui warm-up dan pengulangan.
-        Hasil yang dicatat adalah rata-rata waktu eksekusi dan
-        jumlah perbandingan elemen.
-
-        2. DECISION
-
-        Merge Sort dipilih sebagai algoritma utama untuk pengurutan
-        data lowongan pekerjaan.
-
-        Shell Sort tetap menjadi alternatif untuk dibandingkan
-        berdasarkan hasil waktu eksekusi dan jumlah perbandingan.
-
-        3. REASONS
-
-        Merge Sort:
-        - Kompleksitas waktu O(n log n) pada semua kasus.
-        - Memiliki pertumbuhan waktu yang lebih konsisten secara teori.
-        - Hasil aktual dapat dibandingkan melalui waktu dan jumlah
-          perbandingan pada setiap skenario.
-
-        Shell Sort:
-        - Menggunakan gap sequence n/2, n/4, ..., 1.
-        - Kompleksitas rata-rata acuan O(n^1.5).
-        - Kompleksitas worst case O(n^2).
-
-        4. CONSEQUENCES
-
-        Merge Sort:
-        - Cocok ketika konsistensi kompleksitas waktu menjadi prioritas.
-        - Memerlukan proses pembagian dan penggabungan data.
-
-        Shell Sort:
-        - Memiliki implementasi yang relatif sederhana.
-        - Performa dipengaruhi oleh gap sequence yang digunakan.
-
-        5. CONCLUSION
-
-        Merge Sort direkomendasikan sebagai algoritma utama karena
-        memiliki kompleksitas waktu O(n log n) pada best, average,
-        dan worst case.
-
-        Hasil benchmark digunakan untuk melihat perbedaan waktu
-        eksekusi dan jumlah perbandingan aktual antara kedua algoritma.
-
-        Shell Sort tetap diuji sebagai algoritma pembanding untuk
-        mengetahui performanya pada berbagai ukuran dan skenario data.
-        ==============================================================
-        """;
-    }
-
-    private static void printADR() {
-        System.out.println("\n" + getADRText());
-    }
-
-    private static void saveADR() {
-
-        String filePath = "results/mini-adr.txt";
-
-        try (PrintWriter writer = new PrintWriter(
-                new FileWriter(filePath))) {
-
-            writer.print(getADRText());
-            System.out.println("ADR disimpan di: " + filePath);
-
-        } catch (IOException e) {
-            System.out.println(
-                "Gagal menyimpan ADR: " + e.getMessage()
-            );
-        }
-    }
-
-    */
 }

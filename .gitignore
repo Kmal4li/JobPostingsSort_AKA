@@ -1,11 +1,9 @@
 # Java compiled files
 out/
 *.class
-# Benchmark dan ADR
+# Hasil benchmark
 results/
 result/
-mini-adr.txt
-**/mini-adr.txt
 # IDE
 .vscode/
 .idea/

@@ -13,8 +13,7 @@ java -cp out app.Main
 ```
 
 Pilih menu **4** untuk menjalankan benchmark. Hasil pengujian disimpan di
-`results\benchmark-results.csv`, sedangkan rekomendasi teknis disimpan di
-`results\mini-adr.txt`.
+`results\benchmark-results.csv`.
 
 ## Implementasi dan pengujian
 
@@ -22,6 +21,9 @@ Pilih menu **4** untuk menjalankan benchmark. Hasil pengujian disimpan di
 - **Merge Sort** menggunakan rekursi untuk membagi data dan menggabungkannya.
 - Keduanya mengimplementasikan `SortingStrategy`, sehingga aplikasi dapat
   memilih algoritma melalui interface yang sama.
+- Pada saat aplikasi dibuka dan saat memilih menu sorting, algoritma memproses
+  seluruh data pada dataset. Aplikasi menampilkan 10 lowongan teratas yang
+  telah diurutkan berdasarkan `views` secara menurun.
 - Benchmark menguji ukuran 100, 200, 400, 600, 800, dan 1000 pada tiga
   skenario: data terurut menurun, data yang diacak dengan seed tetap, dan data
   berurutan terbalik sebagai simulasi worst case.
