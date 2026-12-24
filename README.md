@@ -1,7 +1,7 @@
 # Job Postings Sorter
 
 Aplikasi Java untuk mengurutkan lowongan kerja berdasarkan jumlah `views`
-secara menurun, serta membandingkan Shell Sort dan Merge Sort.
+secara descending, serta membandingkan Shell Sort dan Merge Sort.
 
 ## Menjalankan aplikasi
 
