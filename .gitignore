@@ -3,7 +3,6 @@ out/
 *.class
 # Hasil benchmark
 results/
-result/
 # IDE
 .vscode/
 .idea/
