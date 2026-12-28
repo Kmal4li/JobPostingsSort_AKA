@@ -555,11 +555,9 @@ Pengujian selanjutnya disarankan menggunakan ukuran data yang lebih besar hingga
 1. Arshkon. (2023–2024). *LinkedIn Job Postings 2023–2024 Dataset*. Kaggle.  
    https://www.kaggle.com/datasets/arshkon/linkedin-job-postings
 
-2. Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. (2022). *Introduction to Algorithms* (4th ed.). MIT Press.
+2. Sedgewick, R., & Wayne, K. (2011). *Algorithms* (4th ed.). Addison-Wesley.
 
-3. Sedgewick, R., & Wayne, K. (2011). *Algorithms* (4th ed.). Addison-Wesley.
-
-4. Oracle. *Java Documentation*.  
+3. Oracle. *Java Documentation*.  
    https://docs.oracle.com/en/java/
 
 5. Kmal4li. (2026). *JobPostingsSort_AKA: LinkedIn Job Sorter*. GitHub.  
