@@ -293,13 +293,6 @@ Hasil pengujian disimpan pada:
 ```text
 results/benchmark-results.csv
 ```
-
-Sementara itu, hasil rekomendasi teknis disimpan pada:
-
-```text
-results/mini-adr.txt
-```
-
 ---
 
 ## 6. Metodologi Pengujian
