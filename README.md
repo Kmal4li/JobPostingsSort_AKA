@@ -9,7 +9,7 @@ Aplikasi berbasis Java untuk mengurutkan data lowongan pekerjaan dari dataset Li
 | NIM | Nama Lengkap |
 |---|---|
 | 103022500037 | Muhammad Akmal Ali |
-| 103022530002 | Glenn Akhtar Fawwazzz |
+| 103022530002 | Glenn Akhtar Fawwaz |
 
 **Mata Kuliah:** Analisis Kompleksitas Algoritma  
 **Kelas:** SE-49-01  
